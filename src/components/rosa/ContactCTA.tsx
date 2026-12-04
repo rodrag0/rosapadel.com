@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,6 +8,9 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { useLanguage } from "./LanguageProvider";
 import BrandText from "./BrandText";
+import { localizedMarketNames, type MarketPage } from "@/lib/markets";
+import { siteCopy } from "@/lib/siteCopy";
+import { confirmDemo, enquirySource } from "@/lib/enquiryEvents";
 
 type ContactMode = "referral" | "demo";
 
@@ -21,11 +24,15 @@ const referralFields = [
   { name: "website", required: false, type: "text", autoComplete: "off" },
 ] as const;
 
-export default function ContactCTA() {
+export default function ContactCTA({ market }: { market?: MarketPage }) {
   const { copy, language } = useLanguage();
-  const contact = copy.contact;
+  const contact = market ? siteCopy[market.language].contact : copy.contact;
   const referral = contact.referral;
-  const [mode, setMode] = useState<ContactMode>("referral");
+  const [mode, setMode] = useState<ContactMode>(market ? "demo" : "referral");
+  const [selectedMarket, setSelectedMarket] = useState<string>(market?.code ?? "other");
+  const inFlight = useRef(false);
+  const completed = useRef(false);
+  const requestId = useRef<string | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -53,15 +60,20 @@ export default function ContactCTA() {
         requestType: z.literal("demo"),
         name: z.string().trim().min(1, contact.validation.nameRequired).max(100),
         email: z.string().trim().email(contact.validation.emailInvalid).max(255),
-        organization: z.string().trim().max(200),
+        organization: market ? required : z.string().trim().max(200),
         objective: z.enum(["", "scoring", "tournaments", "analytics", "full", "other"]),
+        ...(market ? {
+          market: z.enum(["MX", "DE", "ES", "AR", "other"]),
+          city: z.string().trim().min(1, market.form.required).max(200),
+          courts: z.union([z.literal(""), z.coerce.number().int(market.form.courtsError).min(1, market.form.courtsError).max(1000, market.form.courtsError)]),
+        } : {}),
       }),
     ]);
-  }, [contact.validation, referral.phoneError, referral.requiredError]);
+  }, [contact.validation, referral.phoneError, referral.requiredError, market]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!agreed || submitting) return;
+    if (!agreed || inFlight.current || completed.current) return;
 
     const form = event.currentTarget;
     const parsed = formSchema.safeParse(Object.fromEntries(new FormData(form)));
@@ -75,9 +87,17 @@ export default function ContactCTA() {
     }
 
     setErrors({});
+    inFlight.current = true;
     setSubmitting(true);
     let success = false;
     const data = parsed.data;
+    const context = {
+      submissionId: requestId.current ??= globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      market: market ? selectedMarket : "unknown",
+      locale: market?.locale ?? language ?? "en",
+      page: window.location.pathname,
+      source: enquirySource(document.referrer, window.location.href),
+    };
 
     try {
       // Both request types use the existing lead processor, not an automated payout system.
@@ -86,6 +106,7 @@ export default function ContactCTA() {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           ...data,
+          ...context,
           ...(data.requestType === "demo" ? { _replyto: data.email } : {}),
           _subject: data.requestType === "referral" ? "rosa vision - Club Referral" : "rosa Demo Request",
           _template: "table",
@@ -98,6 +119,7 @@ export default function ContactCTA() {
     } catch {
       success = false;
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
 
@@ -107,8 +129,10 @@ export default function ContactCTA() {
     }
 
     form.reset();
+    completed.current = true;
     setAgreed(false);
     setSubmitted(true);
+    if (data.requestType === "demo") confirmDemo(context);
   };
 
   const changeMode = (value: string) => {
@@ -116,6 +140,8 @@ export default function ContactCTA() {
     setErrors({});
     setAgreed(false);
     setSubmitted(false);
+    completed.current = false;
+    requestId.current = null;
   };
 
   const tabClassName = "min-h-12 min-w-0 flex-1 whitespace-normal rounded-none border-b-2 border-transparent px-2 py-3 leading-snug data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none";
@@ -124,24 +150,24 @@ export default function ContactCTA() {
     <section className="studio-section studio-contact">
       <div className="studio-container contact-layout">
         <div className="contact-intro">
-          <h2>{{ en: "Let's talk padel.", es: "Hablemos de pádel.", de: "Sprechen wir über Padel." }[language]}</h2>
-          <p>{{ en: "Tell us about your club. We'll help you find the right ROSA setup for your courts and community.", es: "Cuéntanos sobre tu club. Te ayudamos a encontrar la configuración ROSA para tus canchas y tu comunidad.", de: "Erzähl uns von deinem Club. Gemeinsam finden wir die passende ROSA-Konfiguration für deine Courts und deine Community." }[language]}</p>
+          <h2>{market?.enquiryTitle ?? { en: "Let's talk padel.", es: "Hablemos de pádel.", de: "Sprechen wir über Padel." }[language]}</h2>
+          <p>{market?.enquiryBody ?? { en: "Tell us about your club. We'll help you find the right ROSA setup for your courts and community.", es: "Cuéntanos sobre tu club. Te ayudamos a encontrar la configuración ROSA para tus canchas y tu comunidad.", de: "Erzähl uns von deinem Club. Gemeinsam finden wir die passende ROSA-Konfiguration für deine Courts und deine Community." }[language]}</p>
           <a href="mailto:info@rosapadel.com" className="studio-link">info@rosapadel.com</a>
         </div>
         <Tabs id="contact" value={mode} onValueChange={changeMode} className="scroll-mt-24">
           <TabsList aria-label={contact.modeLabel} className="mb-8 flex h-auto w-full rounded-none border-b border-border bg-transparent p-0">
-            <TabsTrigger value="referral" disabled={submitting} className={tabClassName}>{referral.tab}</TabsTrigger>
-            <TabsTrigger value="demo" disabled={submitting} className={tabClassName}>{contact.submit}</TabsTrigger>
+            {!market && <TabsTrigger value="referral" disabled={submitting} className={tabClassName}>{referral.tab}</TabsTrigger>}
+            <TabsTrigger value="demo" disabled={submitting} className={tabClassName}>{market?.form.submit ?? contact.submit}</TabsTrigger>
           </TabsList>
 
-          {(["referral", "demo"] as const).map((formMode) => (
+          {(market ? ["demo"] as const : ["referral", "demo"] as const).map((formMode) => (
             <TabsContent key={formMode} value={formMode} className="mt-0 space-y-8">
               {submitted ? (
                 <div role="status" className="space-y-4 py-8">
-                  <h2 className="text-3xl font-bold">{formMode === "referral" ? referral.successTitle : contact.successTitle}</h2>
-                  <p className="text-muted-foreground">{formMode === "referral" ? referral.successBody : contact.successBody}</p>
-                  <Button variant="outline" onClick={() => setSubmitted(false)}>
-                    {formMode === "referral" ? referral.another : contact.submit}
+                  <h2 className="text-3xl font-bold">{formMode === "referral" ? referral.successTitle : market?.form.successTitle ?? contact.successTitle}</h2>
+                  <p className="text-muted-foreground">{formMode === "referral" ? referral.successBody : market?.form.successBody ?? contact.successBody}</p>
+                  <Button variant="outline" onClick={() => { setSubmitted(false); completed.current = false; requestId.current = null; }}>
+                    {formMode === "referral" ? referral.another : market?.form.submit ?? contact.submit}
                   </Button>
                 </div>
               ) : (
@@ -150,14 +176,14 @@ export default function ContactCTA() {
                     <h2 id={`contact-title-${formMode}`} className="text-3xl font-bold leading-tight md:text-4xl">
                       {formMode === "referral" ? (
                         <>{referral.title}<span className="text-primary">{referral.accent}</span></>
-                      ) : `${contact.title}${contact.accent}`}
+                      ) : market?.cta ?? `${contact.title}${contact.accent}`}
                     </h2>
                     <p className="text-base leading-relaxed text-muted-foreground">
                       <BrandText text={formMode === "referral" ? referral.body : contact.body} />
                     </p>
                   </div>
 
-                  <form onSubmit={handleSubmit} onChange={() => setErrors({})} aria-labelledby={`contact-title-${formMode}`} className="space-y-6">
+                  <form noValidate onSubmit={handleSubmit} onChange={() => setErrors({})} aria-labelledby={`contact-title-${formMode}`} className="space-y-6">
                     <input type="hidden" name="requestType" value={formMode} />
                     {formMode === "referral" && <p className="text-sm">{referral.instructions}</p>}
 
@@ -186,7 +212,7 @@ export default function ContactCTA() {
                           {[
                             { name: "name", label: contact.fields.name, type: "text", required: true, autoComplete: "name", maxLength: 100 },
                             { name: "email", label: contact.fields.email, type: "email", required: true, autoComplete: "email", maxLength: 255 },
-                            { name: "organization", label: contact.fields.organization, type: "text", required: false, autoComplete: "organization", maxLength: 200 },
+                            { name: "organization", label: contact.fields.organization, type: "text", required: !!market, autoComplete: "organization", maxLength: 200 },
                           ].map((field) => (
                             <div key={field.name} className={`min-w-0 space-y-2 ${field.name === "organization" ? "sm:col-span-2" : ""}`}>
                               <Label htmlFor={`contact-${field.name}`}>{field.label}</Label>
@@ -194,11 +220,30 @@ export default function ContactCTA() {
                               {errors[field.name] && <p id={`contact-${field.name}-error`} role="alert" className="text-sm text-destructive">{errors[field.name]}</p>}
                             </div>
                           ))}
+                          {market && <>
+                            <div className="min-w-0 space-y-2">
+                              <Label htmlFor="contact-market">{market.form.market}</Label>
+                              <select id="contact-market" name="market" value={selectedMarket} onChange={(event) => setSelectedMarket(event.target.value)} className="h-12 w-full rounded-md border border-border bg-background px-3 text-base">
+                                {Object.entries(localizedMarketNames(market.language)).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                                <option value="other">{market.form.other}</option>
+                              </select>
+                            </div>
+                            <div className="min-w-0 space-y-2">
+                              <Label htmlFor="contact-city">{market.form.city}</Label>
+                              <Input id="contact-city" name="city" required maxLength={200} autoComplete="address-level2" aria-invalid={!!errors.city} aria-describedby={errors.city ? "contact-city-error" : undefined} className="h-12 bg-background text-base" />
+                              {errors.city && <p id="contact-city-error" role="alert" className="text-sm text-destructive">{errors.city}</p>}
+                            </div>
+                            <div className="min-w-0 space-y-2 sm:col-span-2">
+                              <Label htmlFor="contact-courts">{market.form.courts} <span className="text-muted-foreground">({market.form.optional})</span></Label>
+                              <Input id="contact-courts" name="courts" type="number" min="1" max="1000" step="1" inputMode="numeric" aria-invalid={!!errors.courts} aria-describedby={errors.courts ? "contact-courts-error" : undefined} className="h-12 bg-background text-base" />
+                              {errors.courts && <p id="contact-courts-error" role="alert" className="text-sm text-destructive">{errors.courts}</p>}
+                            </div>
+                          </>}
                           <div className="space-y-2 sm:col-span-2">
                             <Label htmlFor="contact-objective">{contact.fields.objective}</Label>
                             <select id="contact-objective" name="objective" className="flex h-12 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                               <option value="">{contact.fields.objectivePlaceholder}</option>
-                              {Object.entries(contact.objectives).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                              {Object.entries(contact.objectives).map(([value, label]) => <option key={value} value={value}>{market && value === "scoring" ? (market.language === "de" ? "Spielstand mit Spielersteuerung" : "Marcador controlado por jugadores") : label}</option>)}
                             </select>
                           </div>
                         </>
@@ -216,7 +261,7 @@ export default function ContactCTA() {
                     </div>
 
                     <Button type="submit" size="lg" disabled={!agreed || submitting} className="h-12 w-full bg-primary text-base text-primary-foreground hover:bg-primary/90">
-                      {submitting ? contact.submitting : formMode === "referral" ? referral.submit : contact.submit}
+                      {submitting ? contact.submitting : formMode === "referral" ? referral.submit : market?.form.submit ?? contact.submit}
                     </Button>
                   </form>
                 </>

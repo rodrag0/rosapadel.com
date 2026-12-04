@@ -1,5 +1,6 @@
 import { siteCopy, type Language } from "./siteCopy";
 import { comparisonGuides, reviewGuidePaths, sourceCheckDate } from "./comparisonGuides";
+import { getMarketPage, marketPages } from "./markets";
 
 export const siteOrigin = "https://www.rosapadel.com";
 export const publicPagePaths = [
@@ -12,6 +13,7 @@ export const publicPagePaths = [
   "/privacy-policy",
   "/cookie-policy",
   "/imprint",
+  ...marketPages.map(market => market.path),
 ] as const;
 export const routeAliases: Record<string, string> = {
   "/products/core-led": "/products/portable",
@@ -22,7 +24,7 @@ export const routeAliases: Record<string, string> = {
   "/tournament-managment": "/tournament-management",
 };
 export const extraPagePaths = ["/match-session/matchi-live-score", ...reviewGuidePaths];
-export type PageMetadata = { title: string; description: string; canonical: string | null; robots: "index, follow" | "noindex, nofollow" };
+export type PageMetadata = { title: string; description: string; canonical: string | null; robots: "index, follow" | "noindex, nofollow"; language?: string; alternates?: { locale: string; href: string }[] };
 
 export function normalizePagePath(url: string) {
   const pathname = new URL(url, siteOrigin).pathname.replace(/\/+$/, "") || "/";
@@ -34,6 +36,12 @@ export function getPageMetadata(
   language: Language = "en",
 ): PageMetadata {
   const pathname = normalizePagePath(url);
+  const market = getMarketPage(pathname);
+  if (market) return {
+    title: market.title, description: market.description, canonical: siteOrigin + market.path,
+    robots: "index, follow", language: market.locale,
+    alternates: marketPages.map(page => ({ locale: page.locale, href: siteOrigin + page.path })),
+  };
   const guide = comparisonGuides.find(guide => guide.path === pathname);
   if (guide) return { title: `${guide.title}: ${guide.subtitle} | rosa padel`, description: guide.description, canonical: siteOrigin + pathname, robots: "noindex, nofollow" };
   if (pathname === "/learn") return { title: "Padel Court System Buying Guides | rosa padel", description: "Review ROSA's evidence-led comparison drafts for club scoring, video, review and events. Prepared for product and editorial review.", canonical: siteOrigin + pathname, robots: "noindex, nofollow" };
@@ -66,6 +74,15 @@ export const organizationData = { "@context": "https://schema.org", "@graph": [
 
 export function getPageStructuredData(url: string) {
   const pathname = normalizePagePath(url);
+  const market = getMarketPage(pathname);
+  if (market) return { "@context": "https://schema.org", "@graph": [
+    ...organizationData["@graph"],
+    { "@type": "WebPage", "@id": siteOrigin + pathname, name: market.title, description: market.description, inLanguage: market.locale, isPartOf: { "@id": siteOrigin + "/#website" } },
+    { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "ROSA", item: siteOrigin + "/" },
+      { "@type": "ListItem", position: 2, name: market.name, item: siteOrigin + pathname },
+    ] },
+  ] };
   const guide = comparisonGuides.find(guide => guide.path === pathname);
   if (!guide) return organizationData;
   return { "@context": "https://schema.org", "@graph": [

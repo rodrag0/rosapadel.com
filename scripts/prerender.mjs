@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-if (/^codex\/(seo-review-|impeccable-preview-)/.test(process.env.VERCEL_GIT_COMMIT_REF || "") && process.env.VERCEL_ENV === "production") {
+if (/^codex\/(seo-review-|impeccable-preview-|markets-preview-)/.test(process.env.VERCEL_GIT_COMMIT_REF || "") && process.env.VERCEL_ENV === "production") {
   throw new Error("Review branches are preview-only; production deployment is on hold.");
 }
 
@@ -19,6 +19,7 @@ function documentFor(url) {
     .replace(/<meta\b[^>]*(?:name|property)=["'](?:description|robots|og:title|og:description|og:url|twitter:title|twitter:description)["'][^>]*>/gi, "")
     .replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, "");
   const head = [
+    ...(meta.alternates ?? []).map(alternate => `<link rel="alternate" hreflang="${escape(alternate.locale)}" href="${escape(alternate.href)}" data-rosa-market-alternate="true">`),
     `<title>${escape(meta.title)}</title>`,
     `<meta name="description" content="${escape(meta.description)}">`,
     `<meta name="robots" content="${meta.robots}">`,
@@ -33,6 +34,7 @@ function documentFor(url) {
     '<style>#root[data-prerendered] [style*="opacity:0;"],#root[data-prerendered] [style$="opacity:0"],#root[data-prerendered] [style*="opacity: 0;"],#root[data-prerendered] [style$="opacity: 0"]{opacity:1!important;transform:none!important}</style>',
   ].join("\n");
   document = document.replace("</head>", `${head}\n</head>`);
+  document = document.replace('<html lang="en">', `<html lang="${meta.language || "en"}">`);
   return document.replace('<div id="root"></div>', `<div id="root" data-prerendered="true">${render(url)}</div>`);
 }
 

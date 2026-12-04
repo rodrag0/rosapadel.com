@@ -9,6 +9,16 @@ export default function PageMetadata() {
   useEffect(() => {
     const metadata = getPageMetadata(pathname, language);
     document.title = metadata.title;
+    document.documentElement.lang = metadata.language ?? language;
+    document.querySelectorAll('link[data-rosa-market-alternate]').forEach(element => element.remove());
+    for (const alternate of metadata.alternates ?? []) {
+      const link = document.createElement("link");
+      link.rel = "alternate";
+      link.hreflang = alternate.locale;
+      link.href = alternate.href;
+      link.dataset.rosaMarketAlternate = "true";
+      document.head.appendChild(link);
+    }
     function meta(selector: string, attribute: "name" | "property", key: string, value: string) {
       const element = document.querySelector<HTMLMetaElement>(selector) ?? document.createElement("meta");
       element.setAttribute(attribute, key);

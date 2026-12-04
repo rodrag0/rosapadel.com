@@ -6,6 +6,7 @@ import ContactCTA from "@/components/rosa/ContactCTA";
 import { EventsShowcase } from "@/components/rosa/StudioSections";
 import { useLanguage } from "@/components/rosa/LanguageProvider";
 import BrandText from "@/components/rosa/BrandText";
+import MarketLinks from "@/components/rosa/MarketLinks";
 
 export default function ForClubs() {
   const { copy, language } = useLanguage();
@@ -145,6 +146,7 @@ export default function ForClubs() {
       </section>
       <ROICalculator />
       <EventsShowcase />
+      <MarketLinks />
       <ContactCTA />
       <Footer />
     </main>

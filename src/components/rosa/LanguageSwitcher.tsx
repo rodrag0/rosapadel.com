@@ -7,6 +7,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { languageOptions } from "@/lib/siteCopy";
 import { useLanguage } from "./LanguageProvider";
+import { useLocation } from "react-router-dom";
+import { getMarketPage, marketPages } from "@/lib/markets";
 
 type LanguageSwitcherProps = {
   compact?: boolean;
@@ -14,6 +16,8 @@ type LanguageSwitcherProps = {
 
 export default function LanguageSwitcher({ compact = false }: LanguageSwitcherProps) {
   const { language, setLanguage, copy } = useLanguage();
+  const { pathname } = useLocation();
+  const market = getMarketPage(pathname);
   const currentLabel =
     languageOptions.find((option) => option.code === language)?.label ?? language.toUpperCase();
 
@@ -28,13 +32,18 @@ export default function LanguageSwitcher({ compact = false }: LanguageSwitcherPr
           aria-label={copy.nav.languageLabel}
         >
           <Languages className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
-          <span className="font-mono tracking-widest">{currentLabel}</span>
+          <span>{market?.locale ?? currentLabel}</span>
           <ChevronDown className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
         </button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="min-w-[9rem]">
-        {languageOptions.map((option) => {
+        {market ? <>
+          {marketPages.map(page => <DropdownMenuItem key={page.code} asChild>
+            <a href={page.path} hrefLang={page.locale} aria-current={page.code === market.code ? "page" : undefined}>{page.name} · {page.locale}</a>
+          </DropdownMenuItem>)}
+          <DropdownMenuItem asChild><a href="/?lang=en" hrefLang="en">International · English</a></DropdownMenuItem>
+        </> : languageOptions.map((option) => {
           const active = option.code === language;
 
           return (

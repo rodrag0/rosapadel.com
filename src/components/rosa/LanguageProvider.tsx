@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { Language, siteCopy } from "@/lib/siteCopy";
+import { getMarketPage } from "@/lib/markets";
 
 type LanguageContextValue = {
   language: Language;
@@ -11,11 +12,17 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 const STORAGE_KEY = "rosa-language";
 
-function getInitialLanguage(): Language {
+function getInitialLanguage(initialLanguage?: Language): Language {
+  if (initialLanguage) return initialLanguage;
   if (typeof window === "undefined") {
     return "en";
   }
 
+  const url = new URL(window.location.href);
+  const market = getMarketPage(url.pathname);
+  if (market) return market.language;
+  const requested = url.searchParams.get("lang");
+  if (requested === "en" || requested === "es" || requested === "de") return requested;
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored === "en" || stored === "es" || stored === "de") {
     return stored;
@@ -32,11 +39,11 @@ function getInitialLanguage(): Language {
   return "en";
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>(getInitialLanguage);
+export function LanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage?: Language }) {
+  const [language, setLanguage] = useState<Language>(() => getInitialLanguage(initialLanguage));
 
   useEffect(() => {
-    document.documentElement.lang = language;
+    document.documentElement.lang = getMarketPage(window.location.pathname)?.locale ?? language;
     localStorage.setItem(STORAGE_KEY, language);
   }, [language]);
 

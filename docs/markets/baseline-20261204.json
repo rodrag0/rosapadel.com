@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-04",
+  "productionCommit": "75f2e49648248c8c20d0ec1ec4e9e4fa507a94c4",
+  "sitemap": {
+    "url": "https://www.rosapadel.com/sitemap.xml",
+    "status": 200,
+    "urls": [
+      "https://www.rosapadel.com/",
+      "https://www.rosapadel.com/products/vision",
+      "https://www.rosapadel.com/products/portable",
+      "https://www.rosapadel.com/for-clubs",
+      "https://www.rosapadel.com/tournament-management",
+      "https://www.rosapadel.com/investors",
+      "https://www.rosapadel.com/privacy-policy",
+      "https://www.rosapadel.com/cookie-policy",
+      "https://www.rosapadel.com/imprint"
+    ]
+  },
+  "pages": [
+    {
+      "url": "https://www.rosapadel.com/",
+      "status": 200,
+      "lang": "en",
+      "title": "rosa padel | Smart Courts for Every Club",
+      "h1": [
+        "rosa visionVISIONVISION"
+      ],
+      "canonical": "https://www.rosapadel.com/",
+      "alternates": []
+    },
+    {
+      "url": "https://www.rosapadel.com/products/vision",
+      "status": 200,
+      "lang": "en",
+      "title": "rosa vision | Padel Livestream, Scoring and AI Analysis",
+      "h1": [
+        "visionConnected padel scoring, livestream, replay and AI analysis"
+      ],
+      "canonical": "https://www.rosapadel.com/products/vision",
+      "alternates": []
+    },
+    {
+      "url": "https://www.rosapadel.com/products/portable",
+      "status": 200,
+      "lang": "en",
+      "title": "rosa portable | Padel LED Scoreboard",
+      "h1": [
+        "portableLED scoring for padel"
+      ],
+      "canonical": "https://www.rosapadel.com/products/portable",
+      "alternates": []
+    },
+    {
+      "url": "https://www.rosapadel.com/for-clubs",
+      "status": 200,
+      "lang": "en",
+      "title": "Padel Scoring and Connected Courts for Clubs | rosa padel",
+      "h1": [
+        "ROSA for clubs and venues."
+      ],
+      "canonical": "https://www.rosapadel.com/for-clubs",
+      "alternates": []
+    },
+    {
+      "url": "https://www.rosapadel.com/tournament-management",
+      "status": 200,
+      "lang": "en",
+      "title": "Padel Tournament Management | rosa padel",
+      "h1": [
+        "Padel tournaments & events"
+      ],
+      "canonical": "https://www.rosapadel.com/tournament-management",
+      "alternates": []
+    },
+    {
+      "url": "https://www.rosapadel.com/imprint",
+      "status": 200,
+      "lang": "en",
+      "title": "rosa padel | Imprint",
+      "h1": [
+        "Imprint"
+      ],
+      "canonical": "https://www.rosapadel.com/imprint",
+      "alternates": []
+    },
+    {
+      "url": "https://www.rosapadel.com/es/mexico",
+      "status": 404,
+      "lang": "en",
+      "title": "404 | rosa padel",
+      "h1": [
+        "404"
+      ],
+      "alternates": []
+    },
+    {
+      "url": "https://www.rosapadel.com/de/deutschland",
+      "status": 404,
+      "lang": "en",
+      "title": "404 | rosa padel",
+      "h1": [
+        "404"
+      ],
+      "alternates": []
+    },
+    {
+      "url": "https://www.rosapadel.com/es/espana",
+      "status": 404,
+      "lang": "en",
+      "title": "404 | rosa padel",
+      "h1": [
+        "404"
+      ],
+      "alternates": []
+    },
+    {
+      "url": "https://www.rosapadel.com/es/argentina",
+      "status": 404,
+      "lang": "en",
+      "title": "404 | rosa padel",
+      "h1": [
+        "404"
+      ],
+      "alternates": []
+    }
+  ],
+  "benchmarks": [
+    {
+      "url": "https://aispadel.com/countries/",
+      "status": 200,
+      "lang": "en",
+      "title": "Smart padel courts by country | AI Padel",
+      "h1": "Smart padel courts by country",
+      "canonical": "https://aispadel.com/countries/",
+      "alternates": [],
+      "contactLinks": [
+        "/#contacts",
+        "https://aispadel.com/#contacts"
+      ],
+      "featureLinks": 2,
+      "faqCount": 0
+    },
+    {
+      "url": "https://aispadel.com/es/mexico/",
+      "status": 200,
+      "lang": "es",
+      "title": "Canchas de pádel inteligentes en México | AI Padel",
+      "h1": "Canchas de pádel inteligentes en México",
+      "canonical": "https://aispadel.com/es/mexico/",
+      "alternates": [],
+      "contactLinks": [
+        "/#contacts",
+        "https://aispadel.com/#contacts"
+      ],
+      "featureLinks": 2,
+      "faqCount": 5
+    },
+    {
+      "url": "https://aispadel.com/de/deutschland/",
+      "status": 200,
+      "lang": "de",
+      "title": "Smarte Padel-Courts in Deutschland | AI Padel",
+      "h1": "Smarte Padel-Courts in Deutschland",
+      "canonical": "https://aispadel.com/de/deutschland/",
+      "alternates": [],
+      "contactLinks": [
+        "/#contacts",
+        "https://aispadel.com/#contacts"
+      ],
+      "featureLinks": 2,
+      "faqCount": 5
+    },
+    {
+      "url": "https://aispadel.com/es/espana/",
+      "status": 200,
+      "lang": "es",
+      "title": "Pistas de pádel inteligentes en España | AI Padel",
+      "h1": "Pistas de pádel inteligentes en España",
+      "canonical": "https://aispadel.com/es/espana/",
+      "alternates": [],
+      "contactLinks": [
+        "/#contacts",
+        "https://aispadel.com/#contacts"
+      ],
+      "featureLinks": 2,
+      "faqCount": 5
+    },
+    {
+      "url": "https://aispadel.com/es/argentina/",
+      "status": 200,
+      "lang": "es",
+      "title": "Canchas de pádel inteligentes en Argentina | AI Padel",
+      "h1": "Canchas de pádel inteligentes en Argentina",
+      "canonical": "https://aispadel.com/es/argentina/",
+      "alternates": [],
+      "contactLinks": [
+        "/#contacts",
+        "https://aispadel.com/#contacts"
+      ],
+      "featureLinks": 2,
+      "faqCount": 5
+    }
+  ],
+  "media": [
+    {
+      "url": "https://cloud.rosapadel.com/media/invicto-20261025/preview-a2ab3377007c.mp4",
+      "status": 206,
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-63/6937078",
+      "bytesRead": 64
+    },
+    {
+      "url": "https://cloud.rosapadel.com/media/invicto-20261025/poster-b5238bdc7f05.webp",
+      "status": 206,
+      "contentType": "image/webp",
+      "contentRange": "bytes 0-63/97260",
+      "bytesRead": 64
+    }
+  ],
+  "metrics": {
+    "last90Days": {
+      "impressions": null,
+      "clicks": null,
+      "organicDemoEnquiries": null
+    },
+    "reason": "Search Console and aggregate lead data unavailable to this chat. Query proposals are hypotheses."
+  }
+}

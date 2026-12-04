@@ -22,14 +22,17 @@ import { comparisonGuides } from "@/lib/comparisonGuides";
 import { tournamentManagementHref } from "@/lib/siteLinks";
 import SectionNavigation from "@/components/rosa/SectionNavigation";
 import PageMetadata from "@/components/rosa/PageMetadata";
+import MarketLanding from "./pages/MarketLanding";
+import { marketPages } from "@/lib/markets";
+import type { Language } from "@/lib/siteCopy";
 import { useEffect, type ReactNode } from "react";
 
 const queryClient = new QueryClient();
 
-export const AppProviders = ({ children }: { children: ReactNode }) => (
+export const AppProviders = ({ children, initialLanguage }: { children: ReactNode; initialLanguage?: Language }) => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
-      <LanguageProvider>
+      <LanguageProvider initialLanguage={initialLanguage}>
         <TooltipProvider>
           <Toaster />
           <Sonner />
@@ -45,6 +48,7 @@ export const SiteRoutes = () => (
             <SectionNavigation />
             <PageMetadata />
             <Routes>
+              {marketPages.map(market => <Route key={market.code} path={market.path} element={<MarketLanding market={market} />} />)}
               <Route path="/learn" element={<Learn />} />
               {comparisonGuides.map(guide => <Route key={guide.path} path={guide.path} element={<ComparisonGuide guide={guide} />} />)}
               <Route path="/" element={<Index />} />
