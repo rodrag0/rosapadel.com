@@ -39,7 +39,7 @@
 .market-links > div { display: flex; flex-wrap: wrap; gap: 20px 40px; margin-top: 24px; }
 .market-links a { display: inline-flex; gap: 14px; align-items: center; min-height: 44px; color: hsl(var(--primary)); }
 .market-links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
-.market-page :is(a,button,summary,input,select):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.market-page :is(a,button,summary,input,select):focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; }
 @media (max-width: 900px) {
   .market-hero { height: 400px; }
   .market-hero h1 { font-size: 51px; }

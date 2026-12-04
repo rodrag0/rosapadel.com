@@ -10,7 +10,7 @@ await mkdir(out, { recursive: true });
 const server = process.env.MARKET_BASE_URL ? null : await preview({ appType: "mpa", preview: { host: "127.0.0.1", port: 4213, strictPort: true } });
 const base = process.env.MARKET_BASE_URL || "http://127.0.0.1:4213";
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || (process.platform === "win32" ? "msedge" : undefined) });
-const report = { base, markets: [], requests: [], errors: [], tests: [] };
+const report = { base, markets: [], requests: [], errors: [], tests: [], focusChecks: [] };
 try {
   const context = await browser.newContext();
   for (const market of marketPages) {
@@ -59,6 +59,23 @@ try {
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width + 1 && bounds.y + bounds.height < hero.y + hero.height, `${market.code} heading bounds ${width}`);
       assert.ok(hero.y + hero.height < height, `${market.code} next section ${width}`);
       await page.screenshot({ path: `${out}/${market.code}-${width}.png` });
+      const primary = page.locator('.market-intro a[href="#contact"]');
+      await primary.focus();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Shift+Tab");
+      const focus = await primary.evaluate(element => {
+        const style = getComputedStyle(element);
+        return { visible: element.matches(":focus-visible"), outline: style.outlineColor, width: parseFloat(style.outlineWidth), surface: getComputedStyle(element.closest("main")).backgroundColor };
+      });
+      const luminance = color => {
+        const rgb = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+        return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+      };
+      const a = luminance(focus.outline), b = luminance(focus.surface);
+      const contrast = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      assert.ok(focus.visible && focus.width >= 2 && contrast >= 3, `${market.code} primary focus contrast: ${contrast}`);
+      report.focusChecks.push({ market: market.code, width, theme, ...focus, contrast });
+      if (market.code === "MX" && [1440, 390].includes(width)) await page.screenshot({ path: `${out}/MX-focus-${width}.png` });
       const summary = page.locator(".market-faq summary").first();
       await summary.focus();
       await page.keyboard.press("Enter");
@@ -117,7 +134,7 @@ try {
         await video.evaluate(element => element.pause());
         await page.locator("#match-proof").screenshot({ path: `${out}/MX-proof-1440.png` });
       }
-      report.tests.push(`${market.code} ${width}px ${theme}: layout, locale, anchors, FAQ keyboard, product links${width === 390 ? ", one confirmed test enquiry" : ""}`);
+      report.tests.push(`${market.code} ${width}px ${theme}: layout, locale, anchors, FAQ keyboard, primary focus >=3:1, product links${width === 390 ? ", one confirmed test enquiry" : ""}`);
       console.log("Passed", report.tests.at(-1));
     }
     await ctx.close();
