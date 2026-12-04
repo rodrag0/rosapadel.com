@@ -2,6 +2,8 @@
 
 4 December 2026. Branch `codex/markets-preview-20261204`, based on approved production `75f2e49`. Preview only; no main merge, DNS, Cloud or court deployment. The November detail-page redesign remains a separate unmerged preview.
 
+Current review links, test results, changed files and exact release limits: [verification handoff](VERIFICATION.md).
+
 ## Baseline And Research
 
 The fresh public receipt in [baseline-20261204.json](baseline-20261204.json) confirms nine sitemap URLs and HTTP 404 for all four proposed country paths. Existing product, clubs, tournament and imprint routes return 200. Shared product pages currently use stored/browser EN/ES/DE preferences rather than language-specific URLs. The existing demo/referral processor is FormSubmit at the ROSA contact inbox; there is no configured analytics collector, non-essential tracking by default or prior confirmed-demo event in this repository.

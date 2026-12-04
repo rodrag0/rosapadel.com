@@ -74,7 +74,7 @@ try {
       const a = luminance(focus.outline), b = luminance(focus.surface);
       const contrast = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
       assert.ok(focus.visible && focus.width >= 2 && contrast >= 3, `${market.code} primary focus contrast: ${contrast}`);
-      report.focusChecks.push({ market: market.code, width, theme, ...focus, contrast });
+      report.focusChecks.push({ market: market.code, viewportWidth: width, theme, ...focus, contrast });
       if (market.code === "MX" && [1440, 390].includes(width)) await page.screenshot({ path: `${out}/MX-focus-${width}.png` });
       const summary = page.locator(".market-faq summary").first();
       await summary.focus();
