@@ -121,6 +121,38 @@ export const marketPages: MarketPage[] = [
     enquiryBody: "Indica dónde está el club y cuántas pistas quieres equipar. Puedes corregir el país del formulario. Revisaremos la configuración y las funciones que necesitas antes de concretar una propuesta.",
     form: { market: "País del club", city: "Localidad del club", courts: "Número de pistas", optional: "Opcional", other: "Otro país", required: "Completa este campo obligatorio.", courtsError: "Indica entre 1 y 1.000 pistas, o deja el campo vacío.", submit: "Solicitar una demo", successTitle: "Hemos recibido tu solicitud de demo.", successBody: "Gracias. El equipo de ROSA revisará los datos del club y se pondrá en contacto contigo para los siguientes pasos." },
   },
+  {
+    code: "AR", path: "/es/argentina", locale: "es-AR", language: "es", name: "Argentina",
+    title: "Marcador para canchas de pádel en Argentina | rosa Padel",
+    description: "Conocé rosa Vision y Portable para tu club: marcador, video y replay según la configuración. Mirá una demostración real y pedí una propuesta para tus canchas.",
+    heading: "Marcador y video para canchas de pádel en Argentina",
+    intro: "Empezá por lo que necesitás en tu club: un marcador LED o una cancha con marcador, video y repeticiones. Rosa Vision es nuestro sistema principal; Portable es la alternativa cuando buscás solo el marcador.",
+    cta: "Pedí una demo para tu club", watch: "Mirá una grabación real",
+    proofTitle: "Una demostración desde México.",
+    proofBody: "Mirá un fragmento grabado en Invicto Pádel, México. La foto de la instalación muestra el marcador en cancha; el clip muestra el juego grabado. No es una transmisión actual ni una referencia de instalación en Argentina. Usalo para conocer el producto y contanos qué necesita tu club.",
+    proofCaption: "Invicto Pádel, México · Grabación del 25 de octubre de 2026 · Fragmento de 27 segundos",
+    workflowTitle: "Qué hace cada parte del sistema",
+    steps: [
+      { title: "El jugador carga el punto", body: "Los puntos se registran con pads o controles autorizados del teléfono. ROSA actualiza el marcador y aplica las reglas configuradas. No se promete que una cámara lleve el tanteador de forma autónoma." },
+      { title: "Pedís revisar la jugada", body: "En una cancha Vision con replay habilitado, los jugadores pueden pedir una repetición y revisarla en la TV. Los controles y la disponibilidad del gesto dependen de la instalación. Es una ayuda para revisar, no un árbitro automático." },
+      { title: "Lo seguís o volvés a verlo", body: "Un espectador puede ver un directo autorizado sin controlar la cancha. El marcador muestra el último resultado recibido, no el resultado sincronizado al instante de captura de la cámara. Para mirar el partido completo después hace falta una grabación guardada y subida." },
+    ],
+    productsTitle: "Armá la consulta según tus canchas",
+    vision: "Nuestro sistema principal reúne marcador, transmisiones con resultado en pantalla, grabación, replay y análisis con IA. Las herramientas de coaching están integradas en Vision y en la experiencia de los jugadores.",
+    portable: "La alternativa de marcador LED con pads inalámbricos y funcionamiento sin internet. Lleva puntos, games y sets. No incluye cámara, video ni gestión de eventos.",
+    events: "Torneos y ligas pueden avanzar automáticamente una vez que los resultados son oficiales, respetando sus reglas de carga y confirmación. Los marcadores provisionales no reemplazan esa validación. En Americanos, el organizador carga los resultados.",
+    scope: "Vision está en preventa. El análisis necesita una grabación elegible, procesamiento, calibración e identificación de jugadores. Antes de avanzar, se confirma la configuración y el alcance para cada cancha.",
+    faqTitle: "Antes de pedir una propuesta",
+    faqs: [
+      { question: "¿Qué datos necesitás para consultar por mi club?", answer: "Contanos el nombre del club, la ciudad y cuántas canchas querés equipar. Si ya tenés pantallas, cámara o una instalación de red, mencioná esos elementos al conversar con el equipo. La revisión de corriente, montaje y conectividad define el alcance; no se da por hecho que cualquier cancha es compatible." },
+      { question: "¿Cómo se confirman precio, entrega e instalación?", answer: "El equipo comercial tiene que confirmar la moneda, el alcance, los impuestos, la logística y el soporte aplicables a tu proyecto antes de cerrar una propuesta. En esta página no se publican precios ni se prometen plazos fijos de entrega o instalación para Argentina." },
+      { question: "¿Necesito una cámara para tener marcador?", answer: "No para rosa Portable: es una alternativa de marcador LED con pads y operación sin internet. Si querés video, transmisiones, replay o análisis, consultá por Vision y por el equipamiento y la conectividad que requiere tu cancha." },
+      { question: "¿Transmitir significa que el partido queda guardado?", answer: "No necesariamente. El modo de directo con VAR por sí solo no garantiza guardar el partido completo. Para revisarlo después tiene que habilitarse y guardarse una grabación, terminar de subirse y estar disponible para los participantes vinculados." },
+    ],
+    enquiryTitle: "Contanos sobre tu club.",
+    enquiryBody: "Decinos en qué ciudad está el club y cuántas canchas querés equipar. Podés corregir el país en el formulario. Revisaremos la configuración y los pasos necesarios para preparar una propuesta.",
+    form: { market: "País del club", city: "Ciudad del club", courts: "Cantidad de canchas", optional: "Opcional", other: "Otro país", required: "Completá este campo obligatorio.", courtsError: "Indicá entre 1 y 1.000 canchas, o dejá el campo vacío.", submit: "Pedí una demo", successTitle: "Recibimos tu pedido de demo.", successBody: "Gracias. El equipo de ROSA revisará los datos del club y se pondrá en contacto con vos para los próximos pasos." },
+  },
 ];
 
 export function getMarketPage(path: string) {
