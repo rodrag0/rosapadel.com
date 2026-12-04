@@ -6,15 +6,17 @@ import rosaLogoLight from "@/assets/rosa-logo-light.png";
 import { getSectionHref } from "@/lib/siteLinks";
 import { getProductLinks } from "@/lib/productCatalog";
 import BrandText from "./BrandText";
+import { getEnquiryMarket, withMarketContext } from "@/lib/markets";
 
 export default function Footer() {
   const { theme } = useTheme();
   const { copy, language } = useLanguage();
   const productLinks = getProductLinks(language);
   const location = useLocation();
+  const market = getEnquiryMarket(location.pathname + location.search);
   const logo = theme === "dark" ? rosaLogoDark : rosaLogoLight;
-  const howItWorksHref = getSectionHref(location.pathname, "how-it-works");
-  const contactHref = getSectionHref(location.pathname, "contact");
+  const howItWorksHref = getSectionHref(location.pathname, "how-it-works", location.search);
+  const contactHref = getSectionHref(location.pathname, "contact", location.search);
 
   return (
     <footer className="border-t border-border py-12">
@@ -32,7 +34,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               {productLinks.map((product) => (
                 <li key={product.name}>
-                  <a href={product.href} className="text-foreground/70 hover:text-primary transition-colors">
+                  <a href={withMarketContext(product.href, market)} className="text-foreground/70 hover:text-primary transition-colors">
                     <BrandText text={product.name} />
                   </a>
                 </li>
@@ -46,12 +48,12 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <a href="/#how-it-works" className="text-foreground/70 hover:text-primary transition-colors">
+                <a href={howItWorksHref} className="text-foreground/70 hover:text-primary transition-colors">
                   For Players
                 </a>
               </li>
               <li>
-                <a href="/for-clubs" className="text-foreground/70 hover:text-primary transition-colors">
+                <a href={withMarketContext("/for-clubs", market)} className="text-foreground/70 hover:text-primary transition-colors">
                   For Clubs
                 </a>
               </li>
@@ -74,7 +76,7 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <a href="/" className="text-foreground/70 hover:text-primary transition-colors">
+                <a href={withMarketContext("/", market)} className="text-foreground/70 hover:text-primary transition-colors">
                   {copy.footer.companyLinks.home}
                 </a>
               </li>

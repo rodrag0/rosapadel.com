@@ -24,6 +24,8 @@
 .market-products article { min-width: 0; }
 .market-products article img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
 .market-products h3 a { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 31px; font-weight: 600; padding-block: 20px 14px; }
+.market-product-label { display: inline-flex; align-items: center; gap: 9px; }
+.market-product-label .market-product-wordmark { width: 79px; height: auto; aspect-ratio: 2226 / 644; }
 .market-products article p { max-width: 60ch; }
 .market-qualification { font-size: 14px; margin-top: 30px; max-width: 85ch; }
 .market-events { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 30px; align-items: center; border-top: 1px solid var(--courtside-rule); margin-top: 32px; padding-top: 28px; }

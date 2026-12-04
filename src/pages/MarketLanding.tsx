@@ -5,16 +5,16 @@ import Footer from "@/components/rosa/Footer";
 import ContactCTA from "@/components/rosa/ContactCTA";
 import MarketLinks from "@/components/rosa/MarketLinks";
 import { useLanguage } from "@/components/rosa/LanguageProvider";
-import { INVICTO_POSTER, INVICTO_PREVIEW, type MarketPage } from "@/lib/markets";
-import BrandText from "@/components/rosa/BrandText";
+import { INVICTO_POSTER, INVICTO_PREVIEW, withMarketContext, type MarketPage } from "@/lib/markets";
+import { RosaWordmark } from "@/components/rosa/ProductTitle";
 import { courtsideCopy } from "@/lib/courtsideCopy";
 
 export default function MarketLanding({ market }: { market: MarketPage }) {
   const { setLanguage, copy } = useLanguage();
   useEffect(() => { setLanguage(market.language); }, [market.language, setLanguage]);
   const products = [
-    { name: "rosa vision", body: market.vision, path: "/products/vision", image: "/images/products/rosa-vision-court.webp" },
-    { name: "rosa portable", body: market.portable, path: "/products/portable", image: "/images/products/rosa-portable.webp" },
+    { name: "vision", body: market.vision, path: "/products/vision", image: "/images/products/rosa-vision-court.webp" },
+    { name: "portable", body: market.portable, path: "/products/portable", image: "/images/products/rosa-portable.webp" },
   ];
   return <main className="courtside-home market-page" lang={market.locale}>
     <Navbar />
@@ -44,12 +44,12 @@ export default function MarketLanding({ market }: { market: MarketPage }) {
     <section className="market-products studio-container">
       <h2>{market.productsTitle}</h2>
       <div>{products.map((product) => <article key={product.path}>
-        <a href={product.path}><img src={product.image} width="1600" height="900" loading="lazy" alt={product.name} /></a>
-        <h3><a href={product.path}><BrandText text={product.name} /><ArrowUpRight size={20} aria-hidden="true" /></a></h3>
+        <a href={withMarketContext(product.path, market)}><img src={product.image} width="1600" height="900" loading="lazy" alt={"rosa " + product.name} /></a>
+        <h3><a href={withMarketContext(product.path, market)}><span className="market-product-label"><RosaWordmark className="market-product-wordmark" />{product.name}</span><ArrowUpRight size={20} aria-hidden="true" /></a></h3>
         <p>{product.body}</p>
       </article>)}</div>
       <p className="market-qualification">{market.scope}</p>
-      <div className="market-events"><p>{market.events}</p><a className="studio-link" href="/tournament-management">{copy.nav.newTab}<ArrowUpRight size={17} aria-hidden="true" /></a></div>
+      <div className="market-events"><p>{market.events}</p><a className="studio-link" href={withMarketContext("/tournament-management", market)}>{copy.nav.newTab}<ArrowUpRight size={17} aria-hidden="true" /></a></div>
     </section>
     <section className="market-faq studio-container">
       <h2>{market.faqTitle}</h2>

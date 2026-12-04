@@ -12,6 +12,7 @@ import rosaIconLight from "@/assets/rosa-icon-light.svg";
 import { getSectionHref, tournamentManagementHref } from "@/lib/siteLinks";
 import { getProductLinks, getProductStatusClass } from "@/lib/productCatalog";
 import BrandText from "./BrandText";
+import { getEnquiryMarket, withMarketContext } from "@/lib/markets";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,11 +28,12 @@ export default function Navbar({ immersive = false }: { immersive?: boolean }) {
   const { copy, language } = useLanguage();
   const productLinks = getProductLinks(language);
   const location = useLocation();
+  const market = getEnquiryMarket(location.pathname + location.search);
 
   const logo = theme === "dark" ? rosaLogoDark : rosaLogoLight;
   const icon = theme === "dark" ? rosaIconDark : rosaIconLight;
-  const howItWorksHref = getSectionHref(location.pathname, "how-it-works");
-  const contactHref = getSectionHref(location.pathname, "contact");
+  const howItWorksHref = getSectionHref(location.pathname, "how-it-works", location.search);
+  const contactHref = getSectionHref(location.pathname, "contact", location.search);
   const [introHidden, setIntroHidden] = useState(false);
   useEffect(() => {
     if (!immersive || window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -57,7 +59,7 @@ export default function Navbar({ immersive = false }: { immersive?: boolean }) {
   return (
     <nav data-intro-hidden={introHidden} className="fixed top-0 left-0 right-0 z-50 studio-nav" aria-label={{ en: "Main navigation", es: "Navegación principal", de: "Hauptnavigation" }[language]}>
       <div className="studio-container nav-content flex items-center justify-between">
-        <a href="/">
+        <a href={withMarketContext("/", market)}>
           <img src={logo} alt="rosa padel" className="h-8 hidden sm:block" />
           <img src={icon} alt="rosa padel" className="h-8 sm:hidden" />
         </a>
@@ -79,7 +81,7 @@ export default function Navbar({ immersive = false }: { immersive?: boolean }) {
               {productLinks.map((product) => (
                 <DropdownMenuItem key={product.href} asChild className="focus:bg-secondary focus:text-foreground">
                   <a
-                    href={product.href}
+                    href={withMarketContext(product.href, market)}
                     className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 rounded px-3 py-3 hover:bg-secondary transition-colors cursor-pointer"
                   >
                     <div className="min-w-0 space-y-1">
@@ -100,13 +102,13 @@ export default function Navbar({ immersive = false }: { immersive?: boolean }) {
           <a href={howItWorksHref} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             {copy.nav.howItWorks}
           </a>
-          <a href="/for-clubs" aria-current={location.pathname === "/for-clubs" ? "page" : undefined} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <a href={withMarketContext("/for-clubs", market)} aria-current={location.pathname === "/for-clubs" ? "page" : undefined} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             {copy.nav.forClubs}
           </a>
           <a href="/investors" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             {copy.nav.forInvestors}
           </a>
-          <a href={tournamentManagementHref} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <a href={withMarketContext(tournamentManagementHref, market)} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             {copy.nav.newTab}
           </a>
 
@@ -119,7 +121,7 @@ export default function Navbar({ immersive = false }: { immersive?: boolean }) {
             {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
           <Button asChild size="sm" className="nav-command bg-primary text-primary-foreground hover:bg-primary/90">
-            <a href={contactHref}>{copy.nav.bookDemo}</a>
+            <a href={contactHref}>{market?.form.submit ?? copy.nav.bookDemo}</a>
           </Button>
         </div>
 
@@ -164,7 +166,7 @@ export default function Navbar({ immersive = false }: { immersive?: boolean }) {
                 {productLinks.map((product) => (
                   <a
                     key={product.href}
-                    href={product.href}
+                    href={withMarketContext(product.href, market)}
                     onClick={() => setOpen(false)}
                     className="flex min-h-11 items-center justify-between gap-4 text-sm text-muted-foreground hover:text-foreground transition-colors"
                   >
@@ -186,7 +188,7 @@ export default function Navbar({ immersive = false }: { immersive?: boolean }) {
             {copy.nav.howItWorks}
           </a>
           <a
-            href="/for-clubs"
+            href={withMarketContext("/for-clubs", market)}
             onClick={() => setOpen(false)}
             className="block text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
@@ -200,14 +202,14 @@ export default function Navbar({ immersive = false }: { immersive?: boolean }) {
             {copy.nav.forInvestors}
           </a>
           <a
-            href={tournamentManagementHref}
+            href={withMarketContext(tournamentManagementHref, market)}
             onClick={() => setOpen(false)}
             className="block text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             {copy.nav.newTab}
           </a>
           <Button asChild size="sm" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-            <a href={contactHref} onClick={() => setOpen(false)}>{copy.nav.bookDemo}</a>
+            <a href={contactHref} onClick={() => setOpen(false)}>{market?.form.submit ?? copy.nav.bookDemo}</a>
           </Button>
         </div>
       )}

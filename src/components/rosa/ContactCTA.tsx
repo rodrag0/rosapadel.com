@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { useLanguage } from "./LanguageProvider";
 import BrandText from "./BrandText";
-import { localizedMarketNames, type MarketPage } from "@/lib/markets";
+import { getEnquiryMarket, localizedMarketNames, type MarketPage } from "@/lib/markets";
 import { siteCopy } from "@/lib/siteCopy";
 import { confirmDemo, enquirySource } from "@/lib/enquiryEvents";
 
@@ -24,7 +24,8 @@ const referralFields = [
   { name: "website", required: false, type: "text", autoComplete: "off" },
 ] as const;
 
-export default function ContactCTA({ market }: { market?: MarketPage }) {
+export default function ContactCTA({ market: pageMarket }: { market?: MarketPage }) {
+  const market = pageMarket ?? (typeof window !== "undefined" ? getEnquiryMarket(window.location.href) : undefined);
   const { copy, language } = useLanguage();
   const contact = market ? siteCopy[market.language].contact : copy.contact;
   const referral = contact.referral;
@@ -33,10 +34,17 @@ export default function ContactCTA({ market }: { market?: MarketPage }) {
   const inFlight = useRef(false);
   const completed = useRef(false);
   const requestId = useRef<string | null>(null);
+  const confirmation = useRef<HTMLDivElement>(null);
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!submitted || !confirmation.current) return;
+    confirmation.current.focus({ preventScroll: true });
+    confirmation.current.scrollIntoView?.({ block: "start", behavior: "instant" });
+  }, [submitted]);
 
   const formSchema = useMemo(() => {
     const phone = z.string().trim().max(40).refine(
@@ -163,7 +171,7 @@ export default function ContactCTA({ market }: { market?: MarketPage }) {
           {(market ? ["demo"] as const : ["referral", "demo"] as const).map((formMode) => (
             <TabsContent key={formMode} value={formMode} className="mt-0 space-y-8">
               {submitted ? (
-                <div role="status" className="space-y-4 py-8">
+                <div role="status" ref={confirmation} tabIndex={-1} className="scroll-mt-24 space-y-4 py-8">
                   <h2 className="text-3xl font-bold">{formMode === "referral" ? referral.successTitle : market?.form.successTitle ?? contact.successTitle}</h2>
                   <p className="text-muted-foreground">{formMode === "referral" ? referral.successBody : market?.form.successBody ?? contact.successBody}</p>
                   <Button variant="outline" onClick={() => { setSubmitted(false); completed.current = false; requestId.current = null; }}>

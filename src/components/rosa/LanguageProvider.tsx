@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { Language, siteCopy } from "@/lib/siteCopy";
-import { getMarketPage } from "@/lib/markets";
+import { getEnquiryMarket } from "@/lib/markets";
 
 type LanguageContextValue = {
   language: Language;
@@ -19,7 +19,7 @@ function getInitialLanguage(initialLanguage?: Language): Language {
   }
 
   const url = new URL(window.location.href);
-  const market = getMarketPage(url.pathname);
+  const market = getEnquiryMarket(url.href);
   if (market) return market.language;
   const requested = url.searchParams.get("lang");
   if (requested === "en" || requested === "es" || requested === "de") return requested;
@@ -43,7 +43,7 @@ export function LanguageProvider({ children, initialLanguage }: { children: Reac
   const [language, setLanguage] = useState<Language>(() => getInitialLanguage(initialLanguage));
 
   useEffect(() => {
-    document.documentElement.lang = getMarketPage(window.location.pathname)?.locale ?? language;
+    document.documentElement.lang = getEnquiryMarket(window.location.href)?.locale ?? language;
     localStorage.setItem(STORAGE_KEY, language);
   }, [language]);
 

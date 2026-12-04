@@ -8,7 +8,7 @@ import {
 import { languageOptions } from "@/lib/siteCopy";
 import { useLanguage } from "./LanguageProvider";
 import { useLocation } from "react-router-dom";
-import { getMarketPage, marketPages } from "@/lib/markets";
+import { getEnquiryMarket, marketPages } from "@/lib/markets";
 
 type LanguageSwitcherProps = {
   compact?: boolean;
@@ -16,8 +16,8 @@ type LanguageSwitcherProps = {
 
 export default function LanguageSwitcher({ compact = false }: LanguageSwitcherProps) {
   const { language, setLanguage, copy } = useLanguage();
-  const { pathname } = useLocation();
-  const market = getMarketPage(pathname);
+  const { pathname, search } = useLocation();
+  const market = getEnquiryMarket(pathname + search);
   const currentLabel =
     languageOptions.find((option) => option.code === language)?.label ?? language.toUpperCase();
 

@@ -37,6 +37,7 @@ describe("localized demo enquiries", () => {
     expect(payload).toMatchObject({ requestType: "demo", market: "DE", locale: market.locale, city: "Test City", courts: 4, _replyto: "test@example.com", _subject: "rosa Demo Request" });
     expect(payload.submissionId).toBeTruthy();
     expect(confirmed).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("status")).toHaveFocus();
     expect((confirmed.mock.calls[0][0] as CustomEvent).detail).not.toHaveProperty("email");
     expect((confirmed.mock.calls[0][0] as CustomEvent).detail.submissionId).toBe(payload.submissionId);
   });

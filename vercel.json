@@ -44,6 +44,7 @@
   ],
   "rewrites": [
     { "source": "/es/mexico", "destination": "/es/mexico/index.html" },
+    { "source": "/de/deutschland", "destination": "/de/deutschland/index.html" },
     { "source": "/learn", "destination": "/learn/index.html" },
     { "source": "/compare/rosa-vs-playsight", "destination": "/compare/rosa-vs-playsight/index.html" },
     { "source": "/learn/matchi-tv-alternatives", "destination": "/learn/matchi-tv-alternatives/index.html" },

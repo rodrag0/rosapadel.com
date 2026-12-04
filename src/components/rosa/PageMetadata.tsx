@@ -2,14 +2,15 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { getPageMetadata, getPageStructuredData } from "@/lib/seo";
 import { useLanguage } from "./LanguageProvider";
+import { getEnquiryMarket } from "@/lib/markets";
 
 export default function PageMetadata() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { language } = useLanguage();
   useEffect(() => {
     const metadata = getPageMetadata(pathname, language);
     document.title = metadata.title;
-    document.documentElement.lang = metadata.language ?? language;
+    document.documentElement.lang = metadata.language ?? getEnquiryMarket(pathname + search)?.locale ?? language;
     document.querySelectorAll('link[data-rosa-market-alternate]').forEach(element => element.remove());
     for (const alternate of metadata.alternates ?? []) {
       const link = document.createElement("link");
@@ -44,6 +45,6 @@ export default function PageMetadata() {
     schema.setAttribute("type", "application/ld+json");
     schema.textContent = JSON.stringify(getPageStructuredData(pathname));
     if (!schema.parentNode) document.head.appendChild(schema);
-  }, [pathname, language]);
+  }, [pathname, search, language]);
   return null;
 }

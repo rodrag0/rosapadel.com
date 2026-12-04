@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getMarketPage, marketPages, INVICTO_PREVIEW } from "./markets";
+import { getEnquiryMarket, getMarketPage, marketPages, INVICTO_PREVIEW, withMarketContext } from "./markets";
 import { getPageMetadata, getPageStructuredData, publicPagePaths, siteOrigin } from "./seo";
 import { getSectionHref } from "./siteLinks";
 import { enquirySource } from "./enquiryEvents";
@@ -21,6 +21,15 @@ describe("market routes", () => {
   it("keeps metadata and canonical absent on unknown routes", () => {
     expect(getMarketPage("/es/unknown-city")).toBeUndefined();
     expect(getPageMetadata("/es/unknown-city")).toMatchObject({ canonical: null, robots: "noindex, nofollow" });
+  });
+  it("carries explicit country context through feature links without storage", () => {
+    const market = marketPages[0];
+    const link = withMarketContext("/products/vision#analysis", market);
+    expect(link).toBe("/products/vision?market=MX&locale=es-MX#analysis");
+    expect(getEnquiryMarket(link)).toBe(market);
+    expect(getEnquiryMarket("/products/vision?market=MX&locale=de-DE")).toBeUndefined();
+    expect(getSectionHref("/products/vision", "contact", "?market=MX&locale=es-MX")).toBe("#contact");
+    expect(withMarketContext("https://cloud.rosapadel.com/watch?grant=public", market)).toBe("https://cloud.rosapadel.com/watch?grant=public");
   });
   it("uses only coarse, verified search referrers", () => {
     expect(enquirySource("https://www.google.com/search?q=private")).toBe("search_referral");

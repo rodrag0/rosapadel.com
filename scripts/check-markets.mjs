@@ -84,6 +84,8 @@ try {
         const before = report.requests.length;
         await page.getByRole("button", { name: market.form.submit, exact: true }).click();
         await page.getByRole("status").filter({ hasText: market.form.successTitle }).waitFor();
+        const statusY = await page.getByRole("status").filter({ hasText: market.form.successTitle }).evaluate(element => ({ y: element.getBoundingClientRect().top, focused: element === document.activeElement }));
+        assert.ok(statusY.focused && statusY.y >= 60 && statusY.y < height - 100, "Confirmation must stay in view and receive focus");
         assert.equal(report.requests.length, before + 1);
         const payload = report.requests.at(-1);
         assert.equal(payload.market, selected);
@@ -105,6 +107,7 @@ try {
         }
       }
       if (width === 1440 && market.code === "MX") {
+        await page.locator(".market-products").screenshot({ path: `${out}/MX-products-1440.png` });
         const video = page.locator("#match-proof video");
         await video.evaluate(async element => { element.muted = true; await element.play(); });
         await page.waitForFunction(() => document.querySelector("#match-proof video").currentTime > 0.1);
@@ -117,6 +120,36 @@ try {
       report.tests.push(`${market.code} ${width}px ${theme}: layout, locale, anchors, FAQ keyboard, product links${width === 390 ? ", one confirmed test enquiry" : ""}`);
       console.log("Passed", report.tests.at(-1));
     }
+    await ctx.close();
+  }
+  for (const market of marketPages) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await ctx.route("https://formsubmit.co/**", async route => {
+      report.requests.push(route.request().postDataJSON());
+      await route.fulfill({ status: 200, json: { success: true } });
+    });
+    await page.goto(base + market.path);
+    await page.locator(".market-products article h3 a").first().click();
+    await page.waitForURL(url => url.pathname === "/products/vision");
+    assert.equal(new URL(page.url()).searchParams.get("market"), market.code);
+    await page.locator("#contact-market").waitFor();
+    assert.equal(await page.locator("#contact-market").inputValue(), market.code);
+    assert.equal(await page.locator("html").getAttribute("lang"), market.locale);
+    await page.locator('.studio-actions a[href="#contact"]').first().click();
+    for (const [name, value] of Object.entries({ name: "QA Feature", email: "feature@example.invalid", organization: "QA Feature Club", city: "QA City", courts: "2" })) await page.locator(`#contact-${name}`).fill(value);
+    await page.locator("#contact-privacy").click();
+    const before = report.requests.length;
+    await page.getByRole("button", { name: market.form.submit, exact: true }).click();
+    await page.getByRole("status").filter({ hasText: market.form.successTitle }).waitFor();
+    assert.equal(report.requests.length, before + 1);
+    assert.equal(report.requests.at(-1).market, market.code);
+    assert.equal(report.requests.at(-1).locale, market.locale);
+    assert.equal(report.requests.at(-1).page, "/products/vision");
+    assert.equal(report.requests.at(-1).source, "unknown");
+    await page.screenshot({ path: `${out}/${market.code}-via-vision-390.png` });
+    report.tests.push(`${market.code}: country → Vision → localized confirmed demo retains country and locale`);
+    console.log("Passed", report.tests.at(-1));
     await ctx.close();
   }
   assert.deepEqual(report.errors, []);
